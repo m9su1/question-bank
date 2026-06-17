@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بنك أسئلة - الأخلاقيات والقانون الهندسي</title>
+<style>
+  :root{
+    --paper:#F7F4EC;
+    --ink:#1F2421;
+    --ink-soft:#5C6B62;
+    --line:#D8D2C0;
+    --true-color:#2E6F4E;
+    --false-color:#9C4A3C;
+    --accent:#8A6D3B;
+    --card:#FFFFFF;
+    --shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:14px 16px 12px;
+  }
+  .title-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  h1{
+    font-size:1.15rem;
+    margin:0;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .stats{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .search-row{
+    margin-top:10px;
+    display:flex;
+    gap:8px;
+  }
+  #search{
+    flex:1;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--card);
+    font-size:0.95rem;
+    color:var(--ink);
+    outline:none;
+  }
+  #search:focus{
+    border-color:var(--accent);
+  }
+  .filter-row{
+    margin-top:10px;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .filter-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    cursor:pointer;
+    white-space:nowrap;
+    user-select:none;
+  }
+  .chip.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .controls-row{
+    margin-top:10px;
+    display:flex;
+    gap:8px;
+  }
+  .ctrl-btn{
+    flex:1;
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-size:0.78rem;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .ctrl-btn:active{
+    background:var(--line);
+  }
+
+  main{
+    max-width:720px;
+    margin:0 auto;
+    padding:14px 16px 0;
+  }
+  .chapter{
+    margin-top:26px;
+  }
+  .chapter:first-child{
+    margin-top:14px;
+  }
+  .chapter-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .chapter-head h2{
+    font-size:0.95rem;
+    margin:0;
+    color:var(--accent);
+    font-weight:700;
+  }
+  .chapter-head .count{
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:2px 8px;
+    border-radius:999px;
+  }
+  .chapter-line{
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px 14px;
+    margin-bottom:9px;
+    box-shadow:var(--shadow);
+  }
+  .qcard.hidden-by-filter{
+    display:none;
+  }
+  .qnum{
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+    display:block;
+  }
+  .qtext{
+    font-size:0.95rem;
+    color:var(--ink);
+  }
+  .qtext.en{
+    direction:ltr;
+    text-align:left;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .qtext.ar{
+    direction:rtl;
+    text-align:right;
+  }
+  .reveal-wrap{
+    margin-top:10px;
+  }
+  .reveal-btn{
+    display:inline-block;
+    font-size:0.78rem;
+    color:var(--accent);
+    border:1px dashed var(--accent);
+    border-radius:6px;
+    padding:5px 10px;
+    cursor:pointer;
+    background:transparent;
+    user-select:none;
+  }
+  .answer-box{
+    display:none;
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px solid var(--line);
+  }
+  .answer-box.shown{
+    display:block;
+  }
+  .answer-line{
+    font-size:0.88rem;
+    font-weight:700;
+    margin-bottom:3px;
+  }
+  .answer-line.true{ color:var(--true-color); }
+  .answer-line.false{ color:var(--false-color); }
+  .correction{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+  }
+  .correction.ar{
+    direction:rtl;
+    text-align:right;
+  }
+  .correction.en{
+    direction:ltr;
+    text-align:left;
+  }
+
+  .empty-msg{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.85rem;
+    padding:40px 10px;
+    display:none;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.72rem;
+    margin-top:30px;
+    padding:0 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="title-row">
+    <h1>بنك أسئلة الأخلاقيات والقانون الهندسي</h1>
+    <span class="stats" id="statsLabel">٠ سؤال</span>
+  </div>
+  <div class="search-row">
+    <input type="text" id="search" placeholder="دور على كلمة... (مثال: bribery / Bhobal / FIDIC)">
+  </div>
+  <div class="filter-row" id="filterRow"></div>
+  <div class="controls-row">
+    <button class="ctrl-btn" id="showAllBtn">اظهار كل الإجابات</button>
+    <button class="ctrl-btn" id="hideAllBtn">إخفاء كل الإجابات</button>
+  </div>
+</div>
+
+<main id="main"></main>
+<div class="empty-msg" id="emptyMsg">مفيش نتائج مطابقة للبحث</div>
+
+<footer>دوس على السؤال أو على "اظهار الإجابة" عشان تتحقق من نفسك</footer>
+
+<script>
+const DATA = [
+{
+  "chapter": "Chapter 1",
+  "items": [
+    {"q":"Engineering ethics are moral principles that govern a person's behavior or the conducting of an activity.","lang":"en","ans":false,"corr":"Ethics"},
+    {"q":"Engineering ethics are a body of philosophy indicating the ways that engineers should conduct themselves in their professional capacity.","lang":"en","ans":true},
+    {"q":"Ethics are the rules and standards governing the conduct of engineers in their role as professionals.","lang":"en","ans":false,"corr":"engineering ethics"},
+    {"q":"Engineering ethics aims to learn how to solve complex problems in the most non ethical way appropriate to the situation.","lang":"en","ans":false,"corr":"ethical"},
+    {"q":"Ethical issues can extend beyond public safety issues involving bribery, forgery, environmental protection and justice.","lang":"en","ans":true},
+    {"q":"Personal ethics deals with how we treat others in our daily lives.","lang":"en","ans":true},
+    {"q":"Personal ethics refers to ethics a person must adhere to it regarding his interactions and business transactions in his professional life.","lang":"en","ans":false,"corr":"Professional ethics"},
+    {"q":"Personal and professional ethics are always in perfect harmony.","lang":"en","ans":false,"corr":"In some cases, personal and professional ethics may collide and create an ethical conflict."},
+    {"q":"The fact that something is legal makes it ethical.","lang":"en","ans":false,"corr":"The fact that something is legal doesn't make it ethical"},
+    {"q":"The practice of engineering is subject to many laws at the international and local levels.","lang":"en","ans":true},
+    {"q":"Most types of lying are perfectly legal, but lying is generally recognized as unethical.","lang":"en","ans":true},
+    {"q":"Any paid work can be considered a profession (regardless of level of skill and responsibility).","lang":"en","ans":false,"corr":"job"},
+    {"q":"Profession is the employment through which someone earns a living.","lang":"en","ans":false,"corr":"Occupation"},
+    {"q":"Profession is work that requires: sophisticated skills, judgment, and the ability to evaluate things, and is not routine and cannot be automated.","lang":"en","ans":true},
+    {"q":"Job requires extensive formal education.","lang":"en","ans":false,"corr":"Professionalism"},
+    {"q":"For a job the professional knowledge level is low.","lang":"en","ans":true},
+    {"q":"For occupation the professional knowledge level is high.","lang":"en","ans":false,"corr":"medium"},
+    {"q":"For profession the professional knowledge level is high.","lang":"en","ans":true},
+    {"q":"The occupation scope of profession was generalized.","lang":"en","ans":false,"corr":"specialist"},
+    {"q":"The profession scope of profession was highly specialized.","lang":"en","ans":true},
+    {"q":"There was a huge variation in the entry routes into the profession in case of profession.","lang":"en","ans":false,"corr":"job"},
+    {"q":"Continuing profession development in the job have high obligation.","lang":"en","ans":false,"corr":"profession"},
+    {"q":"Code of ethics is an important aspect of the rules of professional associations.","lang":"en","ans":true},
+    {"q":"Codes of ethics are a prescription for ethical behavior or a legal document.","lang":"en","ans":false,"corr":"are not"},
+    {"q":"No one may be arrested for violating the provisions of codes of ethics, although expulsion from the professional community may result from violations of the law.","lang":"en","ans":true},
+    {"q":"A code of ethics helps the engineer apply unethical principles to the unique situations encountered in professional practice.","lang":"en","ans":false,"corr":"ethical"},
+    {"q":"The Milgram experiment sought to find out how easily the average person could be induced to commit heinous crimes under orders.","lang":"en","ans":true},
+    {"q":"The Milgram experiment is an experience that focuses on the conflict between obedience to authority and personal conscience.","lang":"en","ans":true},
+    {"q":"Fuel tank design of the Ford car was in accordance with accepted engineering standards, although it meets federal safety standards.","lang":"en","ans":false,"corr":"was not"},
+    {"q":"Ford engineers were not aware of the design risks.","lang":"en","ans":false,"corr":"were aware"},
+    {"q":"The Milgram experiment showed that people can commit charitable (خيرية) acts daily.","lang":"en","ans":false,"corr":"brutality"},
+    {"q":"In Intel Pentium chips case study, computers were able to perform some simple calculations correctly.","lang":"en","ans":false,"corr":"unable"},
+    {"q":"Many people requested to change this defective Intel Pentium chip and the company accepted.","lang":"en","ans":false,"corr":"refused"},
+    {"q":"Apple has admitted that it is slowly working on older iPhones to encourage consumers to buy iPhone in a simple way.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Lecture 2",
+  "items": [
+    {"q":"Moral and ethics are interchangeable terms that signify the same concept.","lang":"en","ans":false,"corr":"have different meanings"},
+    {"q":"The codes of ethics are legal documents.","lang":"en","ans":false,"corr":"not legal"},
+    {"q":"Ethical theories provide individuals with universally applicable moral guidelines.","lang":"en","ans":false,"corr":"do not provide"},
+    {"q":"In the Paradyne Case, Trucking CSI (a subcontractor) filed a lawsuit against the runway paving contractor.","lang":"en","ans":false,"corr":"Runway at Denver Airport (DIA) Case Study"},
+    {"q":"The Paradyne system included new and developed technology.","lang":"en","ans":false,"corr":"under development"},
+    {"q":"Ethics refers to individual principles regarding right and wrong.","lang":"en","ans":false,"corr":"Moral"},
+    {"q":"If a lawyer defends a murderer, this act is unethical.","lang":"en","ans":false,"corr":"immoral"},
+    {"q":"Selling counterfeit products to customers to make more profit is unethical.","lang":"en","ans":false,"corr":"neither moral nor ethical"},
+    {"q":"Utilitarianism means \"Individual welfare before societal welfare.\"","lang":"en","ans":false,"corr":"after (societal welfare before individual)"},
+    {"q":"Duty ethics means \"People have rights that you must respect.\"","lang":"en","ans":false,"corr":"Rights ethics"},
+    {"q":"Duty ethics means that one of your duties is to recognize others' rights.","lang":"en","ans":true},
+    {"q":"From Western ethical thinking: Indian ethics and Buddhist ethics.","lang":"en","ans":false,"corr":"Non-Western"},
+    {"q":"The difference between moral and ethics is that moral refers to personal beliefs, while ethics refers to societal norms.","lang":"en","ans":true},
+    {"q":"Utilitarianism is the ethical theory that believes actions should be judged based on their consequences.","lang":"en","ans":true},
+    {"q":"Duty ethics is the ethical theory that emphasizes the importance of following moral duties and obligations.","lang":"en","ans":true},
+    {"q":"Rights ethics focuses on the rights and freedoms of individuals.","lang":"en","ans":true},
+    {"q":"Virtue ethics emphasizes the development of virtuous characteristics in individuals.","lang":"en","ans":true},
+    {"q":"Virtue ethics suggests that actions should be based on moral virtues and character traits.","lang":"en","ans":true},
+    {"q":"Utilitarianism emphasizes the pursuit of overall happiness and the greatest good for the greatest number of people.","lang":"en","ans":true},
+    {"q":"Rights ethics believes that ethical actions should be based on the principles of justice and fairness.","lang":"en","ans":true},
+    {"q":"Duty ethics emphasizes the importance of personal responsibility and moral obligations.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Lecture 3",
+  "items": [
+    {"q":"The first step in solving any ethical problem is a full understanding of all the issues involved.","lang":"en","ans":true},
+    {"q":"Factual issues = what is known about the reality of the situation.","lang":"en","ans":true},
+    {"q":"Conceptual issues = what is known about the reality of the situation.","lang":"en","ans":false,"corr":"This is the definition of Factual issues"},
+    {"q":"Moral issues = what is known about the reality of the situation.","lang":"en","ans":false,"corr":"This is the definition of Factual issues"},
+    {"q":"Conceptual issues relate to the meaning or applicability of an idea, e.g., distinguishing bribery from an acceptable gift.","lang":"en","ans":true},
+    {"q":"Moral issues relate to the meaning or applicability of an idea, e.g., distinguishing bribery from an acceptable gift.","lang":"en","ans":false,"corr":"This describes Conceptual issues"},
+    {"q":"Sometimes, the issues (Factual, Conceptual & Moral) can be controversial and not 100% clear.","lang":"en","ans":true},
+    {"q":"Often, all that is required to solve a particular ethical problem is a deeper analysis of the issues involved according to the appropriate principles.","lang":"en","ans":true},
+    {"q":"The Paradyne issue of hiring a former SSA employee to influence the contract decision is a FACTUAL issue that doesn't seem particularly controversial.","lang":"en","ans":true},
+    {"q":"In the Paradyne issue, lying in practice to get a bid for providing a ready product when the actual product is still in the planning stages is considered a Conceptual issue.","lang":"en","ans":true},
+    {"q":"In the Paradyne issue, is it deceptive to place a Paradyne label over the real manufacturer's label? Considered a Conceptual issue.","lang":"en","ans":true},
+    {"q":"In the Paradyne issue, lying in business practice is considered a Moral issue.","lang":"en","ans":true},
+    {"q":"In the Paradyne issue, \"Is it okay to be deceptive if it allows your company to secure a contract?\" is considered a Moral issue.","lang":"en","ans":true},
+    {"q":"In the Paradyne issue, if we theoretically determine that Paradyne's practices were deceptive, then their actions were unethical.","lang":"en","ans":true},
+    {"q":"Methods for solving ethical issues are two methods: 1. Line Drawing method 2. Flow-chart method.","lang":"en","ans":true},
+    {"q":"The Flow Chart method involves locating ethical issues on a line between a positive model and a negative model, to assess whether the issue is ethically acceptable or unacceptable.","lang":"en","ans":false,"corr":"This describes the Line Drawing method"},
+    {"q":"The Line Drawing Method is applying a simple diagram chart to an issue, emphasizing the potential decisions made while considering the issue's identification.","lang":"en","ans":false,"corr":"This describes the Flow Chart method"},
+    {"q":"In the Bhopal Disaster, the main factor that contributed to this incident was the reduction in plant maintenance as part of a cost-cutting effort.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, the cooling unit had stopped working five months before the incident and was repaired.","lang":"en","ans":false,"corr":"was NOT repaired"},
+    {"q":"In the Bhopal Disaster, the alarm was set correctly and the flare tower was not functioning.","lang":"en","ans":false,"corr":"the alarm was set incorrectly"},
+    {"q":"In the Bhopal Disaster, very few safety standards that should be adhered to by American companies are applied in India.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, the blame falls on the plant designer ONLY.","lang":"en","ans":false,"corr":"Plant designer, Union Carbide, Management team, and Indian government"},
+    {"q":"In the Bhopal Disaster, the plant designers did their job by anticipating potential problems and installing safety systems to prevent or mitigate possible accidents.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, the failure to operate all safety systems simultaneously is inexcusable.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, Union Carbide had a plan for notifying and evacuating the surrounding population in the event of an incident.","lang":"en","ans":false,"corr":"Had NO plan"},
+    {"q":"In the Bhopal Disaster, Union Carbide cannot claim that such an incident was unexpected.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, the local government had a policy that prevented people from living close to such factories.","lang":"en","ans":false,"corr":"Didn't have such a policy"},
+    {"q":"In the Bhopal Disaster, Third World countries often see pollution control and safety regulation as prohibitively expensive.","lang":"en","ans":true},
+    {"q":"In the Bhopal Disaster, Union Carbide helped in setting up training programs and resettlement programs for the victims.","lang":"en","ans":true},
+    {"q":"The Aberdeen Proving Ground, a United States Army development and testing center, was used for the development, testing, storage, and disposal of chemical weapons.","lang":"en","ans":true},
+    {"q":"The Aberdeen Three is one of the classic cases often used to illustrate the importance of environmental protection and safety of workers exposed to hazardous and toxic chemicals.","lang":"en","ans":true},
+    {"q":"In the Aberdeen Three, federal safety investigations revealed inadequate fencing for containing chemicals, and that the containment/treatment system had corroded and caused chemical leaks.","lang":"en","ans":true},
+    {"q":"In the Aberdeen Three, the three engineers were charged with violating the Resource Conservation and Recovery Act.","lang":"en","ans":true},
+    {"q":"In the Aberdeen Three, the three engineers claimed that they were aware that the factory's storage practices were illegal.","lang":"en","ans":false,"corr":"They claimed they were UNAWARE"},
+    {"q":"In the Aberdeen Three, the three engineers claimed that they acted according to the practices accepted in the factory.","lang":"en","ans":true},
+    {"q":"In the Aberdeen Three, as managers of the plant, the three were not responsible for how chemicals were stored and how safety equipment was maintained.","lang":"en","ans":false,"corr":"They WERE responsible"},
+    {"q":"Wrong is wrong even if everyone is doing it, and right is right even if no one is doing it.","lang":"en","ans":true},
+    {"q":"Almost everything that is engineered carries some health or safety risks associated with it.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Lecture 4",
+  "items": [
+    {"q":"Bribery and gift are considered as two sides of the same coin.","lang":"en","ans":false,"corr":"بريبري: عرض مال أو خدمات لشخص في موضع ثقة لحثه على تصرف غير أمين. الهدية: لا ينتج عنها تصرف غير أمين، مثل كوب قهوة بشعار البائع - أداة إعلانية فقط."},
+    {"q":"Everyone gets everything they want through applying the creative middle way in solving conflict problems.","lang":"en","ans":false,"corr":"الطريقة الوسطية الإبداعية: نوع تسوية تنفع الجميع، لكن لا يحصل أحد على كل ما يريد بالضبط - تحاول نفع الجميع بأكثر وسيلة ممكنة"},
+    {"q":"Any offer of money or services made to someone in a position of trust or confidence to induce dishonest behavior is considered a bribe.","lang":"en","ans":true},
+    {"q":"Bribery corrupts a competitive free market economic system.","lang":"en","ans":true},
+    {"q":"Bribery lets the rich make all the rules.","lang":"en","ans":true},
+    {"q":"Bribery is considered an insult to us as people and corrupts both buyer and seller.","lang":"en","ans":true},
+    {"q":"There are no boundaries between a legitimate gift and a bribe.","lang":"en","ans":false,"corr":"الحدود موجودة لكنها خفية جدًا: الرشوة عرض مال/خدمات لحث شخص في موضع ثقة على تصرف غير أمين، أما الهدية فلا ينتج عنها ذلك"},
+    {"q":"Coffee mugs or calendars bearing the seller's logo and phone number are considered an acceptable advertising tool without ethical concerns.","lang":"en","ans":true},
+    {"q":"Eating with a customer or supplier is considered an acceptable practice, especially if everyone is paying in their own way.","lang":"en","ans":true},
+    {"q":"When meals or gifts are not low cost and their costs are not shared equally, they become a possibility of great abuse.","lang":"en","ans":true},
+    {"q":"In the absence of policies, prior approval from the person's management is the best guidance on what is acceptable regarding gifts from their clients.","lang":"en","ans":true},
+    {"q":"Due to the absence of company policies regarding bribes and gifts, the newspaper test is based on your ability to defend yourself if accused in the newspaper of accepting a gift from your client.","lang":"en","ans":true},
+    {"q":"Members of the profession must keep information about test results and products that have not yet been released to the market confidential.","lang":"en","ans":true},
+    {"q":"The number of employees working on the project and the identity of suppliers are freely owned and can be disclosed by members of the profession.","lang":"en","ans":false,"corr":"This information must NOT be disclosed"},
+    {"q":"The cost of production falls under the heading of ownership of information.","lang":"en","ans":true},
+    {"q":"A conflict of interest arises when an interest, if pursued, would prevent an employee from fulfilling one of his obligations.","lang":"en","ans":true},
+    {"q":"There are two types of conflicts of interest: actual and potential.","lang":"en","ans":false,"corr":"There are three types: actual, potential, and perceived"},
+    {"q":"In order to avoid conflicts of interest, you must follow company policy.","lang":"en","ans":true},
+    {"q":"Asking your coworker or manager increases the chance of a conflict of interest.","lang":"en","ans":false,"corr":"It DECREASES the chance of a conflict of interest"},
+    {"q":"People can (reasonably) object to company policy.","lang":"en","ans":true},
+    {"q":"The right of professional conscience is the right to refuse to engage in unethical behavior.","lang":"en","ans":true},
+    {"q":"A whistleblower is an employee who informs senior management of unethical or illegal behavior by the employer or supervisor.","lang":"en","ans":true},
+    {"q":"There are two types of whistleblowers (internal and external).","lang":"en","ans":true},
+    {"q":"The whistleblower must be in a clear position to report the problem.","lang":"en","ans":true},
+    {"q":"A whistleblower must report if there is clear and significant harm that could be avoided if he reported.","lang":"en","ans":true},
+    {"q":"Commitment to ethical behavior and mandatory ethical training for all employees contributes to eradicating corruption.","lang":"en","ans":true},
+    {"q":"All employees should have genuine access to high-level managers in order to raise their concerns.","lang":"en","ans":true},
+    {"q":"Having clear lines of communication within the company is one of the steps to reduce whistleblowing risks.","lang":"en","ans":true},
+    {"q":"Whistleblowing is the action taken by an employee to inform the public or senior management about inappropriate behavior by the employer or administration.","lang":"en","ans":true},
+    {"q":"Reporting a problem to higher management within the company is an example of external whistleblowing.","lang":"en","ans":false,"corr":"internal whistleblowing"},
+    {"q":"An acknowledged whistleblower is an employee who puts his name behind the accusations and is willing to resist the scrutiny his accusations provoke.","lang":"en","ans":true},
+    {"q":"External whistleblowing occurs when an employee goes outside the company and reports irregularities to newspapers or law enforcement authorities.","lang":"en","ans":true},
+    {"q":"An anonymous whistleblower is an employee who refuses to reveal his name when bringing charges.","lang":"en","ans":true},
+    {"q":"Whistleblowing to the public should be a first resort rather than a last resort.","lang":"en","ans":false,"corr":"Public whistleblowing should be the LAST resort"},
+    {"q":"The proximity principle in whistleblowing states that the whistleblower must be in a clear position to report the problem.","lang":"en","ans":true},
+    {"q":"Clear lines of communication within the company are not important for effective whistleblowing.","lang":"en","ans":false,"corr":"They ARE important"}
+  ]
+},
+{
+  "chapter": "Lecture 5",
+  "items": [
+    {"q":"The Egyptian Engineers Syndicate is considered the representative body for Egyptian engineers and serves as an advisory body to the state in its field of specialization.","lang":"en","ans":true},
+    {"q":"Enhancing the scientific and professional level of engineers is not one of the main objectives of the Engineers Syndicate.","lang":"en","ans":false},
+    {"q":"Regulating the practice of engineering and overseeing the implementation of their work are within the jurisdiction of the Engineers Syndicate.","lang":"en","ans":true},
+    {"q":"The Engineers Syndicate works to contribute to the study of economic development plans and industrial and engineering projects.","lang":"en","ans":true},
+    {"q":"The Engineers Syndicate works on fostering a spirit of brotherhood and cooperation among its members, enhancing their levels in engineering.","lang":"en","ans":true},
+    {"q":"The Engineers Syndicate works on collaborating with internal and external engineering organizations to strengthen ties and share experiences.","lang":"en","ans":true},
+    {"q":"The Engineers Syndicate works on promoting engineering awareness and regulating supervision over engineering offices and consulting firms.","lang":"en","ans":true},
+    {"q":"One condition for membership in the Engineers Syndicate is to possess a bachelor's degree in engineering from an Egyptian university or an equivalent degree recognized by the Supreme Council of Universities.","lang":"en","ans":true},
+    {"q":"Being a citizen of the Arab Republic of Egypt is a condition for accepting membership in the syndicate.","lang":"en","ans":true},
+    {"q":"The syndicate's council may accept the membership of an individual who is not a citizen of Egypt from countries where membership conditions are met, provided that reciprocity is applied.","lang":"en","ans":true},
+    {"q":"One condition for accepting an engineer's membership in the syndicate is that they have not been convicted of a criminal offense affecting honor or trust unless their reputation has been restored in both cases.","lang":"en","ans":true},
+    {"q":"Within one year or more from the date of registration, a syndicate member must take a professional oath before a committee of members elected by the syndicate council.","lang":"en","ans":false,"corr":"after thirty days"},
+    {"q":"The Engineer Syndicate member may perform any act contrary to the dignity of the profession.","lang":"en","ans":false},
+    {"q":"The Engineer Syndicate member may take preventive measures against another member because of work related to the profession without obtaining the written permission of the union council of the Syndicate.","lang":"en","ans":false},
+    {"q":"The Syndicate's literary authorities have a role in the prosecution of members who have committed matters that are contrary to their honor or the dignity of the profession.","lang":"en","ans":true},
+    {"q":"It is the right of the syndicate to punish members who have committed acts detrimental to honor by revoking their memberships.","lang":"en","ans":true},
+    {"q":"The syndicate has the right to punish members who have committed acts detrimental to honor by suspending them from work for a period exceeding one year.","lang":"en","ans":false,"corr":"not exceeding one year"},
+    {"q":"Professional ethics are the rules governing human behavior and govern his actions that emanate from him.","lang":"en","ans":true},
+    {"q":"Professional ethics consist of a set of ethical rules and behaviors that accompany the professional in his work towards his work, society, and himself.","lang":"en","ans":true},
+    {"q":"The main message of the Arab Engineers Union is that the Arab engineer works, progresses, and excels in a stimulating and safe environment with high professional ethics.","lang":"en","ans":false,"corr":"This is the Vision, not the Message"},
+    {"q":"The main vision of the Union of Arab Engineers is that the leadership of engineering professional work with the best professional and ethical practices is governed by pillars and constants.","lang":"en","ans":false,"corr":"This is the Message, not the Vision"},
+    {"q":"Integrity, honesty, professionalism, competence, neutrality, and objectivity are not among the values of the Arab Engineers Union.","lang":"en","ans":false},
+    {"q":"Charter of Ethics of the Engineering Profession is a document setting out the ethical and professional behavioral standards required of engineers in their work.","lang":"en","ans":true},
+    {"q":"The engineer is the registered member of the accredited engineering body of his country and practices the profession of engineering.","lang":"en","ans":true},
+    {"q":"Engineers have the right to distinguish among customers on the basis of race, gender, religion, origin or geographical affiliation.","lang":"en","ans":false},
+    {"q":"The engineer must engage in fair competition with colleagues, showing appreciation and respect for differing opinions, avoiding fanaticism or belittling others' viewpoints.","lang":"en","ans":true},
+    {"q":"The engineer has the right to publicly criticize the work of others and resort to defamation and challenge colleagues or their work.","lang":"en","ans":false},
+    {"q":"Science, knowledge and engineering standards are the final judgment in the event of technical differences.","lang":"en","ans":true},
+    {"q":"The engineer has the right to accept the contract for any project contracted with another engineer.","lang":"en","ans":false},
+    {"q":"The engineer must respect the employment contract and the policies and instructions of the organization and the directives of his superiors.","lang":"en","ans":true},
+    {"q":"The engineer has the right to disclose information and data about the organization if it is prepared by him.","lang":"en","ans":false},
+    {"q":"Providing work sincerely and honestly and not exploiting the institution for special benefit is one of the duties of the engineer with the organization in which he works.","lang":"en","ans":true},
+    {"q":"The engineer must be ethical in resolving any dispute with the institution in which he works.","lang":"en","ans":true},
+    {"q":"The engineer has the right to use the work or use its facilities or equipment outside the scope of the organization's work without special permission.","lang":"en","ans":false},
+    {"q":"The engineer can obtain any personal benefit as a result of dealing with other companies that deal with his company.","lang":"en","ans":false},
+    {"q":"The relationship between the engineer and the customer must be built on trust, honesty, and providing distinguished service, so the employer sees its positive impact.","lang":"en","ans":true},
+    {"q":"The engineer must keep the information and data related to the engineering service applicant confidential and not disclose it.","lang":"en","ans":true},
+    {"q":"The engineer must deal honestly and transparently with the engineering service applicant and not make promises that cannot be applied.","lang":"en","ans":true},
+    {"q":"The engineer must be careful and honest in clarifying everything related to the work provided to the customer.","lang":"en","ans":true},
+    {"q":"The engineer must provide services in his field of specialization only.","lang":"en","ans":true},
+    {"q":"The engineer must not infringe on the intellectual property of others.","lang":"en","ans":true},
+    {"q":"Applying codes and legislation related to the environment and occupational health and safety is one of the duties of the engineer.","lang":"en","ans":true},
+    {"q":"Any violations of laws, provisions of engineering professions, building provisions and codes must be reported to the concerned authorities.","lang":"en","ans":true},
+    {"q":"The rights and development of workers must be respected, and their efforts appreciated.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Lecture 6",
+  "items": [
+    {"q":"It is not permitted to issue building permits for any land area unless it conforms to the planning and building requirements according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"According to Building Law 119/2008, the minimum net internal height of the floor is 3.5 meters.","lang":"en","ans":false,"corr":"2.7 m"},
+    {"q":"It is permissible to create a protrusion on the facade of a building on the ground floor, while the distance between the protrusion and the level of the sidewalk surface is 2 meters, according to Building Law 119/2008.","lang":"en","ans":false,"corr":"the distance must not be less than 2.5 meters"},
+    {"q":"According to Building Law 119/2008, it is not necessary to adhere to the Egyptian Code of Fire & Safety to protect facilities from fire hazards in residential buildings if the height of the floor level of the highest floor of the building does not exceed 16 meters from the street level.","lang":"en","ans":true},
+    {"q":"If the floor area of a residential building is less than 400 square meters, the Egyptian Code of Fire & Safety may not be applied according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"It is not necessary to adhere to the Egyptian Code of Fire & Safety in residential buildings if the drop in the basement floor level does not exceed 3 meters from the street level according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"According to Building Law 119/2008, in administrative and professional buildings, if the ground level of the highest floor of the building does not exceed 4 meters from the street level, it is possible not to adhere to the Egyptian Code of Fire & Safety.","lang":"en","ans":true},
+    {"q":"In administrative and professional buildings, if the floor area is less than 400 square meters, the Egyptian Code of Fire & Safety may not be applied according to Building Law 119/2008.","lang":"en","ans":false,"corr":"200 square meters"},
+    {"q":"In administrative and professional buildings, if the drop in the basement floor level does not exceed 3 meters from the street level, it is not necessary to adhere to the Egyptian Code of Fire & Safety according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"The Egyptian Code of Fire & Safety must be applied in the case of expansions or elevations according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"The license applicant is obligated to provide designated places to park cars proportional to the purpose of the building, in accordance with the planning requirements of the area and provisions of the garage Egyptian Code according to Building Law 119/2008.","lang":"en","ans":true},
+    {"q":"The garage Egyptian Code must be applied for buildings whose built-up area is less than 250 square meters.","lang":"en","ans":false,"corr":"more than 250 square metres"},
+    {"q":"According to Building Law 119/2008, an insurance applicant pays insurance in exchange for 2% of the requirements of the required system, specializing in what may require expenses and requirements such as removing or correcting the violation in addition to road occupancy.","lang":"en","ans":false,"corr":"0.2%, not 2%"},
+    {"q":"It isn't obligatory for the engineer of the competent administrative authority to inspect the site and review its position through the data held by the administrative body.","lang":"en","ans":false,"corr":"The engineer MUST inspect the site and review its position"},
+    {"q":"All engineering drawings must include the following data: the name of the project & owner & the address of the site, name & address of the designing engineer, drawing scale, date the drawing was prepared, plate title and number.","lang":"en","ans":true},
+    {"q":"The engineer supervising the implementation doesn't need to keep a copy of the drawings before and after each modification according to Building Law 119/2008.","lang":"en","ans":false,"corr":"The engineer MUST keep a copy of the drawings before and after each modification for reference when needed"},
+    {"q":"According to Building Law 119/2008, the license application shall be submitted to the administrative authority on the form attached to these regulations by the engineer, accompanied by documents proving ownership of the land and a copy of the national ID card of the person in whose name the license will be issued.","lang":"en","ans":true},
+    {"q":"It is obligatory for the presence of the owner himself, in whose name the project license will be issued, to authorize or submit an official power of attorney in his name or his representative to the engineer or engineering office to proceed with the procedures for obtaining the license according to Building Law 119/2008.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Chapter 7 (عقود)",
+  "items": [
+    {"q":"Contract is two wills agreeing to produce a legal effect.","lang":"en","ans":true},
+    {"q":"The subject matter of the contract is the illegal process that the parties agree to achieve, such as sale and rent.","lang":"en","ans":false,"corr":"legal"},
+    {"q":"Pillars of the contract involve satisfaction, the subject matter, and the reason.","lang":"en","ans":true},
+    {"q":"The subject of obligation is the performance that the debtor must make for the benefit of the creditor.","lang":"en","ans":true},
+    {"q":"If one of the pillars of the contract fails, the contract will be absolutely void and it is considered legally non-existent.","lang":"en","ans":true},
+    {"q":"In case the contract failed in one of the conditions of validity, the invalidity is absolute.","lang":"en","ans":false,"corr":"relative"},
+    {"q":"The effect of the ruling of invalidity means contracting parties will return to the state they were in before the contract was concluded.","lang":"en","ans":true},
+    {"q":"An employer's obligations involve completion of the work subject to the contract.","lang":"en","ans":false,"corr":"contractor's obligations"},
+    {"q":"Contractors' obligations involve payment of wages.","lang":"en","ans":false,"corr":"Employer's obligations"},
+    {"q":"Employer's obligations involve guarantee of work after delivery.","lang":"en","ans":false,"corr":"contractor's obligations"},
+    {"q":"An employer's obligations involve enabling the contractor to complete the work.","lang":"en","ans":true},
+    {"q":"One of the contractor's obligations is completion of the work subject to the contract.","lang":"en","ans":true},
+    {"q":"Handing over the work after completion: the contractor is not obliged to hand over the work directly to the employer after completion.","lang":"en","ans":false},
+    {"q":"Warranty of the work after delivery: the contractor undertakes to guarantee defects and deficiencies.","lang":"en","ans":true},
+    {"q":"Civil law allows for the immediate termination of the contract without setting a deadline if the fixing of the defect or the method of its implementation is impossible.","lang":"en","ans":true},
+    {"q":"If a contractor is found to be working defectively or against the contract, the employer can require them to fix it within a specified reasonable period.","lang":"en","ans":true},
+    {"q":"If the contractor does not correct the defective method within the specified period, the employer can either terminate the contract or hire another contractor to complete the work at the first contractor's expense.","lang":"en","ans":true},
+    {"q":"The architect and contractor are jointly liable for any total or partial demolition of buildings or fixed facilities they constructed within ten years, even if the demolition is due to a defect in the soil.","lang":"en","ans":true},
+    {"q":"The period of ten years begins from the time the work is received.","lang":"en","ans":true},
+    {"q":"The employer must help the contractor in carrying out the work, such as submitting the design and obtaining the license related to carrying out construction.","lang":"en","ans":true},
+    {"q":"Upon completion, the employer commits to inspect, examine, and accept the work if satisfactory, as per the contractor's commitment to deliver it.","lang":"en","ans":true},
+    {"q":"Payment of the wage is due upon receipt of the work, unless custom or agreement stipulates otherwise.","lang":"en","ans":true},
+    {"q":"The contractor can inform the employer of a price increase if it's necessary to significantly exceed estimated quantities to execute the agreed design.","lang":"en","ans":true},
+    {"q":"The employer can rescind the contract and suspend performance if the excess required to execute the design exceeds the estimated quantities.","lang":"en","ans":true},
+    {"q":"The employer can rescind the contract and suspend the work if the excess required to execute the design exceeds the estimated quantities.","lang":"en","ans":true},
+    {"q":"A contractor is obligated to provide a 5-year warranty against defects, starting from the handover date of the work.","lang":"en","ans":false},
+    {"q":"An employer should reject work due to minor imperfections.","lang":"en","ans":false,"corr":"accept"},
+    {"q":"During the warranty period, the contractor is responsible for fixing any defects discovered at no extra cost to the employer.","lang":"en","ans":true},
+    {"q":"An employer can seek compensation from the contractor for damages caused by defects in the work, only if they can prove the defects caused the damage.","lang":"en","ans":true},
+    {"q":"An employer can terminate the contract and suspend work if the additional work required is large.","lang":"en","ans":true},
+    {"q":"The employer is obligated to pay the contractor for any additional work required to complete the project according to the agreed-upon design.","lang":"en","ans":true},
+    {"q":"The contractor is responsible for fixing any defects that appear during the warranty period, without any additional cost to the employer.","lang":"en","ans":true},
+    {"q":"The construction contract terminates upon the death of the contractor if his personal qualifications were a factor in the contract.","lang":"en","ans":true},
+    {"q":"The employer can terminate the contracting in case of the death of the contractor only if the contractor's heirs do not provide sufficient guarantees for the proper execution of the work.","lang":"en","ans":true},
+    {"q":"In the case of the contractor's death, the employer can request delivery of prepared materials and pay for work begun, provided fair compensation is given.","lang":"en","ans":true}
+  ]
+},
+{
+  "chapter": "Lecture 8 (FIDIC)",
+  "items": [
+    {"q":"FIDIC is tasked with promoting and implementing the strategic objectives of the engineering consulting industry and disseminating relevant information and resources to its members.","lang":"en","ans":true},
+    {"q":"The Vision of FIDIC is promoting quality and integrity in the engineering consulting industry.","lang":"en","ans":false,"corr":"Enabling the development of a sustainable world"},
+    {"q":"The Mission of FIDIC is empowering members to contribute to a better world.","lang":"en","ans":true},
+    {"q":"The core values of FIDIC are Quality, Integrity, Sustainability.","lang":"en","ans":true},
+    {"q":"FIDIC consists of: Vision, Mission and Values.","lang":"en","ans":true},
+    {"q":"\"Employer\" or \"Recipient\" is referred to as the person named in Part II of the contract, and their legal successors, but not any assignee without consent.","lang":"en","ans":true},
+    {"q":"The \"Contractor\" is any person or entity named as such in Part II of the contract, and their legal successors.","lang":"en","ans":false,"corr":"The person whose tender has been accepted by the Employer"},
+    {"q":"\"Subcontractor\" is considered any person named in the Contract as a potential contractor for future works according to the contract.","lang":"en","ans":false,"corr":"Any person or entity named in the Contract as a Subcontractor for a part of the Works, with the consent of the Engineer"},
+    {"q":"\"Engineer\" according to the contract is any consulting office or engineering office authorized by the Contractor.","lang":"en","ans":false,"corr":"The person appointed by the Employer to act as Engineer for the purposes of the Contract"},
+    {"q":"\"Tender\" is defined as the priced offer submitted by the contractor to the employer for the execution and completion of the works.","lang":"en","ans":true},
+    {"q":"\"Specifications\" are the specification of the Works included in the Contract, approved by the Engineer.","lang":"en","ans":true},
+    {"q":"In the design and build arrangement, the Contractor is directly responsible for coordinating the services of both designers and subcontractors.","lang":"en","ans":true},
+    {"q":"In the traditional arrangement of contracting, Other Consultant is directly responsible for both hiring designers and contractors.","lang":"en","ans":false,"corr":"Employer"},
+    {"q":"Faster construction time is one of the advantages of the Design and Build approach.","lang":"en","ans":true},
+    {"q":"Reduced control of design and quality for the employer is a disadvantage of the Design and Build method.","lang":"en","ans":true},
+    {"q":"The Design and Build method is not ideal for complex projects because the contractor designs and builds based on price.","lang":"en","ans":true},
+    {"q":"Certainty in pricing ensures that the contractor can buy materials and components at a predetermined fixed price that is competitive and beneficial.","lang":"en","ans":true},
+    {"q":"When preparing tenders, the contractor's construction timeline should be clearly specified.","lang":"en","ans":false,"corr":"The responsibility for design should be clearly specified"},
+    {"q":"Standard form of contract should be used when preparing tenders.","lang":"en","ans":true},
+    {"q":"In Design and Build tenders, it is essential for bidders to have enough time to prepare their proposals.","lang":"en","ans":true},
+    {"q":"The bidding terms should be clear to help the contractor decide on material quality.","lang":"en","ans":false,"corr":"To ensure all tenders are presented on the same basis"},
+    {"q":"Employer's requirements are part of the major documents in Design and Build contracts.","lang":"en","ans":true},
+    {"q":"One of the factors for choosing a FIDIC form of contract is projects that involve multiple designers.","lang":"en","ans":false,"corr":"Simple or repetitive work with relatively small value"},
+    {"q":"When the contractor is responsible for most of the design, Standard contract is suitable.","lang":"en","ans":false,"corr":"FIDIC form of contract"},
+    {"q":"Public infrastructure projects involve the use of a FIDIC form of contract.","lang":"en","ans":true},
+    {"q":"The Orange Book and Yellow Book are both part of the FIDIC Conditions of Contract and each contains 20 clauses.","lang":"en","ans":true},
+    {"q":"The Yellow Book is primarily for Plant and D&B Contracts.","lang":"en","ans":true},
+    {"q":"The Orange Book is primarily for D&B and Turnkey Contracts.","lang":"en","ans":true},
+    {"q":"In the Design and Build contract mentioned in the case study, the Employer's Requirements document takes precedence over the others in case of a conflict.","lang":"en","ans":true},
+    {"q":"According to FIDIC 1995 Turnkey and Design-Build contracts, if a discrepancy is identified between the contractor's proposal and the employer's requirements, the contract is terminated.","lang":"en","ans":false,"corr":"The employer's requirements take precedence"},
+    {"q":"If Etapa delays payment to Orascom, receiving monthly financing changes on unpaid amounts is an option available to Orascom.","lang":"en","ans":true},
+    {"q":"Oral instructions provided by the employer's representative should be followed without any written confirmation.","lang":"en","ans":false,"corr":"with written confirmation"},
+    {"q":"The contract specifies that written communication is required for notices and instructions, unless stated otherwise.","lang":"en","ans":true},
+    {"q":"FIDIC 1995 Turnkey and Design-Build contracts (Orange Book) allow payment for materials stored off-site.","lang":"en","ans":false,"corr":"materials stored INSIDE the site"}
+  ]
+}
+];
+
+// ---------- render ----------
+const main = document.getElementById('main');
+const filterRow = document.getElementById('filterRow');
+const emptyMsg = document.getElementById('emptyMsg');
+const statsLabel = document.getElementById('statsLabel');
+
+let totalCount = 0;
+DATA.forEach(ch => totalCount += ch.items.length);
+statsLabel.textContent = totalCount + ' سؤال';
+
+// build filter chips
+const allChip = document.createElement('div');
+allChip.className = 'chip active';
+allChip.textContent = 'الكل';
+allChip.dataset.chapter = 'ALL';
+filterRow.appendChild(allChip);
+
+DATA.forEach(ch => {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.textContent = ch.chapter;
+  chip.dataset.chapter = ch.chapter;
+  filterRow.appendChild(chip);
+});
+
+filterRow.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  filterRow.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  applyFilters();
+});
+
+// build cards
+DATA.forEach((ch, ci) => {
+  const section = document.createElement('div');
+  section.className = 'chapter';
+  section.dataset.chapter = ch.chapter;
+
+  const head = document.createElement('div');
+  head.className = 'chapter-head';
+  head.innerHTML = `<h2>${ch.chapter}</h2><div class="chapter-line"></div><span class="count">${ch.items.length}</span>`;
+  section.appendChild(head);
+
+  ch.items.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.dataset.chapter = ch.chapter;
+    card.dataset.search = (item.q + ' ' + (item.corr || '')).toLowerCase();
+
+    const num = document.createElement('span');
+    num.className = 'qnum';
+    num.textContent = `${ch.chapter} · سؤال ${qi+1}`;
+    card.appendChild(num);
+
+    const qtext = document.createElement('div');
+    qtext.className = 'qtext en';
+    qtext.textContent = item.q;
+    card.appendChild(qtext);
+
+    const revealWrap = document.createElement('div');
+    revealWrap.className = 'reveal-wrap';
+
+    const revealBtn = document.createElement('div');
+    revealBtn.className = 'reveal-btn';
+    revealBtn.textContent = 'اظهار الإجابة';
+
+    const answerBox = document.createElement('div');
+    answerBox.className = 'answer-box';
+
+    const ansLine = document.createElement('div');
+    ansLine.className = 'answer-line ' + (item.ans ? 'true' : 'false');
+    ansLine.textContent = item.ans ? 'True (صحيح)' : 'False (خطأ)';
+    answerBox.appendChild(ansLine);
+
+    if(item.corr){
+      const corr = document.createElement('div');
+      const isArabic = /[\u0600-\u06FF]/.test(item.corr);
+      corr.className = 'correction ' + (isArabic ? 'ar' : 'en');
+      corr.textContent = 'التصحيح: ' + item.corr;
+      answerBox.appendChild(corr);
+    }
+
+    revealBtn.addEventListener('click', () => {
+      const shown = answerBox.classList.contains('shown');
+      answerBox.classList.toggle('shown');
+      revealBtn.textContent = shown ? 'اظهار الإجابة' : 'إخفاء الإجابة';
+    });
+
+    revealWrap.appendChild(revealBtn);
+    revealWrap.appendChild(answerBox);
+    card.appendChild(revealWrap);
+
+    section.appendChild(card);
+  });
+
+  main.appendChild(section);
+});
+
+// ---------- filters / search ----------
+function applyFilters(){
+  const activeChip = filterRow.querySelector('.chip.active');
+  const chapterFilter = activeChip ? activeChip.dataset.chapter : 'ALL';
+  const searchTerm = document.getElementById('search').value.trim().toLowerCase();
+
+  let visibleCount = 0;
+
+  document.querySelectorAll('.chapter').forEach(section => {
+    const matchesChapter = (chapterFilter === 'ALL' || section.dataset.chapter === chapterFilter);
+    let chapterHasVisible = false;
+
+    section.querySelectorAll('.qcard').forEach(card => {
+      const matchesSearch = (searchTerm === '' || card.dataset.search.includes(searchTerm));
+      const visible = matchesChapter && matchesSearch;
+      card.classList.toggle('hidden-by-filter', !visible);
+      if(visible){ chapterHasVisible = true; visibleCount++; }
+    });
+
+    section.style.display = chapterHasVisible ? '' : 'none';
+  });
+
+  emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
+  statsLabel.textContent = visibleCount + ' سؤال';
+}
+
+document.getElementById('search').addEventListener('input', applyFilters);
+
+document.getElementById('showAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.answer-box').forEach(box => box.classList.add('shown'));
+  document.querySelectorAll('.reveal-btn').forEach(btn => btn.textContent = 'إخفاء الإجابة');
+});
+
+document.getElementById('hideAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.answer-box').forEach(box => box.classList.remove('shown'));
+  document.querySelectorAll('.reveal-btn').forEach(btn => btn.textContent = 'اظهار الإجابة');
+});
+</script>
+</body>
+</html>
